@@ -48,22 +48,24 @@ import com.example.cupcake.ui.theme.CupcakeTheme
 @Composable
 fun OrderSummaryScreen(
     orderUiState: OrderUiState,
+    onCancelButtonClicked: () -> Unit,
+    onSendButtonClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val resources = LocalContext.current.resources
 
     val numberOfCupcakes = resources.getQuantityString(
         R.plurals.cupcakes,
-        orderUiState.quantity,
-        orderUiState.quantity
+        orderUiState.orderDetails.quantity,
+        orderUiState.orderDetails.quantity
     )
     //Load and format a string resource with the parameters.
     val orderSummary = stringResource(
         R.string.order_details,
         numberOfCupcakes,
-        orderUiState.flavor,
-        orderUiState.date,
-        orderUiState.quantity
+        orderUiState.orderDetails.flavor,
+        orderUiState.orderDetails.date,
+        orderUiState.orderDetails.quantity
     )
     val newOrder = stringResource(R.string.new_cupcake_order)
     //Create a list of order summary to display
@@ -71,9 +73,9 @@ fun OrderSummaryScreen(
         // Summary line 1: display selected quantity
         Pair(stringResource(R.string.quantity), numberOfCupcakes),
         // Summary line 2: display selected flavor
-        Pair(stringResource(R.string.flavor), orderUiState.flavor),
+        Pair(stringResource(R.string.flavor), orderUiState.orderDetails.flavor),
         // Summary line 3: display selected pickup date
-        Pair(stringResource(R.string.pickup_date), orderUiState.date)
+        Pair(stringResource(R.string.pickup_date), orderUiState.orderDetails.date)
     )
 
     Column(
@@ -91,7 +93,7 @@ fun OrderSummaryScreen(
             }
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
             FormattedPriceLabel(
-                subtotal = orderUiState.price,
+                subtotal = orderUiState.orderDetails.price,
                 modifier = Modifier.align(Alignment.End)
             )
         }
@@ -103,28 +105,17 @@ fun OrderSummaryScreen(
             ) {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {}
+                    onClick = { onSendButtonClicked() }
                 ) {
-                    Text(stringResource(R.string.send))
+                    Text("Save Order")
                 }
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {}
+                    onClick = onCancelButtonClicked
                 ) {
                     Text(stringResource(R.string.cancel))
                 }
             }
         }
-    }
-}
-
-@Preview
-@Composable
-fun OrderSummaryPreview() {
-    CupcakeTheme {
-        OrderSummaryScreen(
-            orderUiState = OrderUiState(0, "Test", "Test", "$300.00"),
-            modifier = Modifier.fillMaxHeight()
-        )
     }
 }
